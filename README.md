@@ -2,11 +2,34 @@
 
 TreeOne is a peer-to-peer file sharing system built in Python featuring:
 
-- TCP-based peer communication + gossip-style peer discovery
-- distributed file metadata (owner + peers_with_file)
-- content-addressed file IDs (SHA-256)
-- web dashboard UI for upload/download/delete
-- Rich-powered terminal UI (tables/panels) for a clean operator experience
+- P2P networking over TCP sockets with peer announcements and metadata propagation
+- Content-addressed file IDs (SHA-256) with distributed metadata (owner + peers holding replicas)
+- HTTP server exposing a REST-style API used by a web dashboard (upload / download / delete)
+- Owner-enforced deletion with propagation to peers that hold a copy
+- Observability via `/stats`, `/api/whoami`, `/api/debug/files` and a Rich-powered operator CLI
+
+---
+
+## Run with Docker (recommended)
+
+This is the fastest way to run a 2-peer demo without installing Python locally.
+
+### Requirements
+- Docker Desktop (macOS / Windows)
+
+### Start the network
+```bash
+docker compose up --build
+```
+
+### Open the UI
+- Peer1: http://127.0.0.1:8100/index.html
+- Peer2: http://127.0.0.1:8101/index.html
+
+### Stop the network
+```bash
+docker compose down
+```
 
 ---
 
@@ -15,6 +38,8 @@ TreeOne is a peer-to-peer file sharing system built in Python featuring:
 ### Install
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -90,7 +115,6 @@ Each peer runs two servers:
 - Delete operations are broadcast to peers holding the file
 
 ---
-
 
 ### Web Dashboard UI
 ![](assets/ui-dashboard.png)

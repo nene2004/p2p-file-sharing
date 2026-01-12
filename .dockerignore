@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+storage_*/
+storage_peer*/
+.DS_Store
+.git/

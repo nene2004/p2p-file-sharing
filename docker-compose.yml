@@ -1,0 +1,22 @@
+services:
+  peer1:
+    build: .
+    container_name: treeone-peer1
+    environment:
+      - WELL_KNOWN_PEERS=peer1:6100
+      - ADVERTISE_HOST=peer1
+    command: ["python3", "peer.py", "peer1", "0.0.0.0", "6100", "8100", "."]
+    ports:
+      - "8100:8100"
+
+  peer2:
+    build: .
+    container_name: treeone-peer2
+    depends_on:
+      - peer1
+    environment:
+      - WELL_KNOWN_PEERS=peer1:6100
+      - ADVERTISE_HOST=peer2
+    command: ["python3", "peer.py", "peer2", "0.0.0.0", "6101", "8101", "."]
+    ports:
+      - "8101:8101"

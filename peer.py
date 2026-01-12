@@ -1156,7 +1156,16 @@ def main():
                 base_path = args[4] if len(args) > 4 else "."
 
             peer = Peer(peer_id, host, p2p_port, http_port, base_path)
-            try:
+
+            # Disable interactive CLI if no TTY (e.g., running in Docker)
+            if not sys.stdin.isatty():
+                ui_warn("No TTY detected (Docker / non-interactive mode). CLI disabled; servers running.")
+                try:
+                    while True:
+                        time.sleep(3600)
+                except KeyboardInterrupt:
+                    pass
+            else:
                 print_help()
                 while True:
                     try:
@@ -1172,7 +1181,7 @@ def main():
                                 if peer.push_file(file_path):
                                     ui_ok("File pushed successfully")
                             else:
-                                print("Usage: push <file_path>")
+                                ui_warn("Usage: push <file_path>")
                         elif cmd.startswith("get"):
                             parts = cmd[4:].strip().split()
                             if len(parts) >= 1:
@@ -1180,13 +1189,13 @@ def main():
                                 dest = parts[1] if len(parts) > 1 else None
                                 peer.get_file(file_id, dest)
                             else:
-                                print("Usage: get <file_id> [destination]")
+                                ui_warn("Usage: get <file_id> [destination]")
                         elif cmd.startswith("delete"):
                             file_id = cmd[7:].strip()
                             if file_id:
                                 peer.delete_file(file_id)
                             else:
-                                print("Usage: delete <file_id>")
+                                ui_warn("Usage: delete <file_id>")
                         elif cmd == "help":
                             print_help()
                         elif cmd == "exit":
@@ -1195,11 +1204,14 @@ def main():
                             ui_warn("Unknown command. Type 'help' for available commands")
                     except KeyboardInterrupt:
                         ui_warn("Use 'exit' to shutdown properly")
+                    except EOFError:
+                        ui_warn("EOF on stdin; CLI disabled")
+                        break
                     except Exception as e:
-                        print(f"Command error: {e}")
-            finally:
-                peer.stop()
-                print("Peer shutdown complete")
+                        ui_err(f"Command error: {e}")
+            # Ensure peer is stopped on exit
+            peer.stop()
+            print("Peer shutdown complete")
 
         except ValueError as e:
             print(f"Error: Invalid argument - {e}")
